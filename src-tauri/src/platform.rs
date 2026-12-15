@@ -60,6 +60,13 @@ impl Ctx {
         Self { home: home.to_path_buf(), path_dirs: vec![], vars: HashMap::new() }
     }
 
+    /// Finds an executable in this context's PATH only (tests use an empty PATH).
+    pub fn which(&self, name: &str) -> Option<String> {
+        let paths = std::env::join_paths(&self.path_dirs).ok()?;
+        let cwd = std::env::current_dir().ok()?;
+        which::which_in(name, Some(paths), cwd).ok().map(|p| p.to_string_lossy().into_owned())
+    }
+
     pub fn var(&self, key: &str) -> Option<PathBuf> {
         self.vars.get(key).filter(|v| !v.is_empty()).map(|v| expand_home(v, &self.home))
     }

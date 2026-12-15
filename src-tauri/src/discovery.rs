@@ -260,8 +260,8 @@ fn scan_venv_dirs(ctx: &Ctx, extra: &[PathBuf], scan_home: bool, out: &mut Vec<P
     }
 }
 
-fn windows_py_launcher() -> Vec<PathBuf> {
-    let Some(py) = plat::which("py") else { return vec![] };
+fn windows_py_launcher(ctx: &Ctx) -> Vec<PathBuf> {
+    let Some(py) = ctx.which("py") else { return vec![] };
     let Ok(out) = plat::run_capture(&[py, "-0p".into()], Duration::from_secs(5)) else { return vec![] };
     out.stdout
         .lines()
@@ -291,7 +291,7 @@ fn scan_path(ctx: &Ctx) -> Vec<PathBuf> {
         }
     }
     if plat::IS_WINDOWS {
-        exes.extend(windows_py_launcher());
+        exes.extend(windows_py_launcher(ctx));
     }
     exes
 }
