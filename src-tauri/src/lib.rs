@@ -68,6 +68,17 @@ async fn discover_envs(scan_dirs: Vec<String>, scan_home: bool) -> Res<Vec<Pytho
     .await
 }
 
+/// Opens an environment folder in the system file manager. Done here rather than
+/// through the opener plugin's JS API so no blanket path scope is needed.
+#[tauri::command]
+fn show_in_folder(path: String) -> Res<()> {
+    let path = PathBuf::from(path);
+    if !path.is_dir() {
+        return Err(format!("{} is not a folder", path.display()));
+    }
+    tauri_plugin_opener::open_path(&path, None::<&str>).map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 async fn env_details(python: String) -> Res<EnvDetails> {
     blocking(move || ops::env_details(Path::new(&python))).await?
@@ -163,6 +174,7 @@ pub fn run() {
             cancel_job,
             delete_env,
             export_requirements,
+            show_in_folder,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Venv Manager");

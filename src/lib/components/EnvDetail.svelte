@@ -1,7 +1,5 @@
 <script lang="ts">
   import { Copy, FolderOpen, Trash2 } from "@lucide/svelte";
-  import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-  import { openPath } from "@tauri-apps/plugin-opener";
   import { api, errorText, type EnvDetails, type EnvMeta, type Package, type PythonEnv } from "../api";
   import { KIND_SINGULAR, humanSize, plural, relativeTime, shortDate, shortPath } from "../format";
   import { app } from "../state.svelte";
@@ -22,6 +20,13 @@
   $effect(() => {
     api.details(env.python).then((d) => (details = d)).catch(() => {});
     api.meta(env.root, env.kind !== "system").then((m) => (meta = m)).catch(() => {});
+  });
+
+  $effect(() => {
+    if (app.pendingDelete === env.id) {
+      app.pendingDelete = null;
+      if (env.deletable && !app.job) confirmDelete = true;
+    }
   });
 
   $effect(() => {
@@ -65,10 +70,7 @@
     }
   }
 
-  async function copyPath() {
-    await writeText(env.python);
-    app.toast("success", "Interpreter path copied");
-  }
+  const copyPath = () => app.copy(env.python, "Interpreter path");
 
   const home = $derived(app.defaults?.home);
   const facts = $derived.by(() => {
@@ -99,7 +101,7 @@
     <h1 class="min-w-0 truncate text-[13px] font-semibold" title={env.name}>{env.name}</h1>
     <span class="shrink-0 text-[13px] text-subtle max-[700px]:hidden">{KIND_SINGULAR[env.kind]}</span>
     <div class="flex-1"></div>
-    <button class="tool" onclick={() => openPath(env.root)} title="Open in file manager">
+    <button class="tool" onclick={() => app.showInFolder(env.root)} title="Open in file manager">
       <FolderOpen size={14} /><span class="max-[820px]:hidden">Show in folder</span>
     </button>
     <button class="tool" onclick={copyPath} title="Copy interpreter path">

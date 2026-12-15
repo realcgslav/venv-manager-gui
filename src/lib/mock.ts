@@ -63,5 +63,6 @@ export const mock = {
   runJob: () => delay(1),
   cancelJob: () => delay(undefined),
   deleteEnv: () => delay(undefined),
+  showInFolder: () => delay(undefined),
   exportRequirements: () => delay(undefined),
 };

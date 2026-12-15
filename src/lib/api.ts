@@ -103,6 +103,7 @@ const real = {
   runJob: (commands: Cmd[]) => invoke<number>("run_job", { commands }),
   cancelJob: (id: number) => invoke<void>("cancel_job", { id }),
   deleteEnv: (root: string) => invoke<void>("delete_env", { root }),
+  showInFolder: (path: string) => invoke<void>("show_in_folder", { path }),
   exportRequirements: (python: string, path: string) =>
     invoke<void>("export_requirements", { python, path }),
 };

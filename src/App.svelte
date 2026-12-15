@@ -2,11 +2,13 @@
   import { onMount } from "svelte";
     import Sidebar from "./lib/components/Sidebar.svelte";
   import Toasts from "./lib/components/Toasts.svelte";
+  import ContextMenu from "./lib/components/ContextMenu.svelte";
   import EnvDetail from "./lib/components/EnvDetail.svelte";
   import CreateDialog from "./lib/components/CreateDialog.svelte";
   import SettingsDialog from "./lib/components/SettingsDialog.svelte";
   import { app } from "./lib/state.svelte";
   import { modKey } from "./lib/format";
+  import { installContextMenuFallback } from "./lib/contextMenu.svelte";
 
   let sidebar: Sidebar | undefined = $state();
   let systemDark = $state(window.matchMedia("(prefers-color-scheme: dark)").matches);
@@ -21,7 +23,8 @@
     const onChange = (e: MediaQueryListEvent) => (systemDark = e.matches);
     mq.addEventListener("change", onChange);
     app.init();
-    return () => mq.removeEventListener("change", onChange);
+    const removeMenu = installContextMenuFallback();
+    return () => (mq.removeEventListener("change", onChange), removeMenu());
   });
 
   // ---- sidebar resizing
@@ -97,3 +100,4 @@
 <CreateDialog bind:open={() => app.dialog === "create", (v) => (app.dialog = v ? "create" : null)} />
 <SettingsDialog bind:open={() => app.dialog === "settings", (v) => (app.dialog = v ? "settings" : null)} />
 <Toasts />
+<ContextMenu />

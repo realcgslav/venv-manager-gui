@@ -3,6 +3,27 @@
   import type { EnvKind } from "../api";
   import { KIND_LABEL, KIND_ORDER, modKey } from "../format";
   import { app } from "../state.svelte";
+  import { api, type PythonEnv } from "../api";
+  import { contextMenu } from "../contextMenu.svelte";
+
+  function envMenu(e: MouseEvent, env: PythonEnv) {
+    app.select(env.id);
+    contextMenu(e, [
+      { label: "Show in Folder", action: () => app.showInFolder(env.root) },
+      { label: "Copy Interpreter Path", action: () => app.copy(env.python, "Interpreter path") },
+      {
+        label: "Copy Activation Command",
+        action: async () => {
+          const [first] = await api.activation(env);
+          if (first) app.copy(first.command, "Activation command");
+        },
+      },
+      "separator",
+      { label: "Rescan", action: () => app.refresh(), shortcut: "F5" },
+      env.deletable && "separator",
+      env.deletable && { label: "Delete…", danger: true, enabled: !app.job, action: () => (app.pendingDelete = env.id) },
+    ]);
+  }
 
   let query = $state("");
   let collapsed = $state<Record<string, boolean>>({});
@@ -117,6 +138,7 @@
               role="option"
               aria-selected={active}
               onclick={() => app.select(env.id)}
+              oncontextmenu={(e) => envMenu(e, env)}
               title={env.root}
               class="flex h-7 w-full items-center gap-2 rounded-[5px] pr-2 pl-[22px] text-left text-[13px]
                 {active ? 'bg-selected text-fg' : 'text-fg/90 hover:bg-hover'}"

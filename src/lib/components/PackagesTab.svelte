@@ -16,6 +16,8 @@
   import { plural } from "../format";
   import { app } from "../state.svelte";
   import ConfirmDialog from "./ConfirmDialog.svelte";
+  import { openUrl } from "@tauri-apps/plugin-opener";
+  import { contextMenu } from "../contextMenu.svelte";
 
   let {
     env,
@@ -83,6 +85,37 @@
     }
     lastClicked = name;
     selected = next;
+  }
+
+  function rowMenu(e: MouseEvent, pkg: Package) {
+    if (!selected.has(pkg.name)) {
+      selected = new Set([pkg.name]);
+      lastClicked = pkg.name;
+    }
+    const names = rows.filter((r) => selected.has(r.name)).map((r) => r.name);
+    const many = names.length > 1;
+    const target = many ? `${names.length} Packages` : pkg.name;
+    const withUpdate = rows.filter((r) => selected.has(r.name) && r.latest && r.latest !== r.version);
+    contextMenu(e, [
+      {
+        label: withUpdate.length && !many ? `Upgrade to ${pkg.latest}` : `Upgrade ${many ? target : ""}`.trim(),
+        enabled: !busy,
+        action: () => run("upgrade", names),
+      },
+      { label: `Uninstall ${many ? target : ""}…`.replace(" …", "…"), danger: true, enabled: !busy, action: () => (confirmUninstall = true), shortcut: "Del" },
+      "separator",
+      !many && { label: "Copy Name", action: () => app.copy(pkg.name, "Package name") },
+      {
+        label: many ? "Copy as Requirements" : `Copy “${pkg.name}==${pkg.version}”`,
+        action: () =>
+          app.copy(
+            rows.filter((r) => selected.has(r.name)).map((r) => `${r.name}==${r.version}`).join("\n"),
+            many ? "Requirements" : "Requirement",
+          ),
+      },
+      !many && "separator",
+      !many && { label: "Open on PyPI", action: () => openUrl(`https://pypi.org/project/${encodeURIComponent(pkg.name)}/`) },
+    ]);
   }
 
   function onTableKey(e: KeyboardEvent) {
@@ -204,6 +237,7 @@
           tabindex="-1"
           aria-selected={isSel}
           onclick={(e) => clickRow(e, pkg.name)}
+          oncontextmenu={(e) => rowMenu(e, pkg)}
           onkeydown={() => {}}
           class="grid h-7 grid-cols-[minmax(0,1fr)_120px_120px] items-center text-[13px]
             {isSel ? 'bg-selected' : 'hover:bg-hover'}"

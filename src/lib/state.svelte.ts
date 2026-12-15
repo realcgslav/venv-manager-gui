@@ -1,3 +1,4 @@
+import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { api, errorText, onJobDone, onJobOutput, type Cmd, type Defaults, type PythonEnv, type Tools } from "./api";
 
 export type Theme = "system" | "dark" | "light";
@@ -70,6 +71,25 @@ class AppState {
   tab = $state<"packages" | "activate" | "log">("packages");
   paletteOpen = $state(false);
   dialog = $state<null | "create" | "settings">(null);
+  /** Set by context menus; EnvDetail opens its delete confirmation for this env id. */
+  pendingDelete = $state<string | null>(null);
+
+  async showInFolder(path: string) {
+    try {
+      await api.showInFolder(path);
+    } catch (e) {
+      this.toast("error", "Couldn't open the folder", errorText(e));
+    }
+  }
+
+  async copy(text: string, what: string) {
+    try {
+      await writeText(text);
+      this.toast("success", `${what} copied`);
+    } catch (e) {
+      this.toast("error", "Couldn't copy", errorText(e));
+    }
+  }
 
   async init() {
     $effect.root(() => {
