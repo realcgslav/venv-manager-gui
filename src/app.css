@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+  Design rules:
+  - System font, 13px base. No decorative monospace: mono only for paths & commands.
+  - Neutral greys carry the UI. The accent (pastel red) marks the primary action,
+    focus and "update available" — nothing else.
+  - Hairlines over boxes. Shadows only on floating layers (dialogs, menus, toasts).
+  - Radii: 5px controls, 8px floating layers.
+*/
+
+:root {
+  --bg: #fcfcfc;
+  --sidebar: #f6f6f7;
+  --raised: #f1f1f3;
+  --hover: rgb(0 0 0 / 0.045);
+  --selected: rgb(0 0 0 / 0.075);
+  --line: #e7e7ea;
+  --line-strong: #d5d5da;
+  --fg: #1d1d20;
+  --muted: #6c6c75;
+  --subtle: #9e9ea6;
+  --accent: #f28b82;
+  --accent-hover: #f49d95;
+  --accent-press: #ec7a70;
+  --on-accent: #3a0e0b;
+  --accent-soft: rgb(242 139 130 / 0.18);
+  --accent-fg: #c4463b;
+  --danger: #d1372f;
+  --danger-soft: rgb(209 55 47 / 0.08);
+  --success: #1f8a59;
+  --code: #f6f6f7;
+  --float: #fefefe;
+  --shadow-float: 0 0 0 1px rgb(0 0 0 / 0.06), 0 12px 32px -8px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.05);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #1d1d20;
+  --sidebar: #242427;
+  --raised: #2a2a2e;
+  --hover: rgb(255 255 255 / 0.045);
+  --selected: rgb(255 255 255 / 0.085);
+  --line: #303034;
+  --line-strong: #3c3c41;
+  --fg: #e8e8eb;
+  --muted: #a0a0a8;
+  --subtle: #6f6f78;
+  --accent-fg: #f6a39c;
+  --accent-soft: rgb(242 139 130 / 0.16);
+  --danger: #ff7b72;
+  --danger-soft: rgb(255 123 114 / 0.12);
+  --success: #52c08b;
+  --code: #19191c;
+  --float: #2a2a2e;
+  --shadow-float: 0 0 0 1px rgb(0 0 0 / 0.5), 0 16px 40px -8px rgb(0 0 0 / 0.55);
+  color-scheme: dark;
+}
+
+@theme {
+  --font-sans: system-ui, "Segoe UI Variable Text", "Segoe UI", "SF Pro Text", "Adwaita Sans", Cantarell, Ubuntu,
+    "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Adwaita Mono", "JetBrains Mono", "DejaVu Sans Mono", Menlo,
+    Consolas, monospace;
+  --color-bg: var(--bg);
+  --color-sidebar: var(--sidebar);
+  --color-raised: var(--raised);
+  --color-hover: var(--hover);
+  --color-selected: var(--selected);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-press: var(--accent-press);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-code: var(--code);
+  --color-float: var(--float);
+  --shadow-float: var(--shadow-float);
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+input,
+textarea,
+.selectable {
+  user-select: text;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+@layer components {
+  /* Buttons: one primary per view; everything else is quiet. */
+  .btn {
+    @apply inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[5px] border border-line-strong bg-bg px-2.5 text-[13px] text-fg transition-colors duration-100 select-none;
+  }
+  .btn:hover:not(:disabled) {
+    @apply bg-hover;
+  }
+  .btn:active:not(:disabled) {
+    @apply bg-selected;
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed text-subtle;
+  }
+  .btn-primary {
+    @apply border-transparent bg-accent font-medium text-on-accent;
+  }
+  .btn-primary:hover:not(:disabled) {
+    @apply bg-accent-hover;
+  }
+  .btn-primary:active:not(:disabled) {
+    @apply bg-accent-press;
+  }
+  .btn-primary:disabled {
+    @apply bg-raised text-subtle;
+  }
+  .btn-danger {
+    @apply border-transparent bg-danger font-medium text-white;
+  }
+  .btn-danger:hover:not(:disabled) {
+    @apply bg-danger;
+    filter: brightness(1.07);
+  }
+  /* Toolbar buttons: no chrome until hovered. */
+  .tool {
+    @apply inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[5px] px-2 text-[13px] text-muted transition-colors duration-100 select-none;
+  }
+  .tool:hover:not(:disabled) {
+    @apply bg-hover text-fg;
+  }
+  .tool:active:not(:disabled) {
+    @apply bg-selected;
+  }
+  .tool:disabled {
+    @apply cursor-not-allowed opacity-40;
+  }
+  .tool-icon {
+    @apply w-7 px-0;
+  }
+
+  .input {
+    @apply h-7 w-full rounded-[5px] border border-line-strong bg-bg px-2 text-[13px] text-fg outline-none placeholder:text-subtle;
+  }
+  .input:focus {
+    @apply border-accent;
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+
+  .kbd {
+    @apply font-sans text-[11px] text-subtle;
+  }
+
+  .field-label {
+    @apply text-[12px] text-muted;
+  }
+}

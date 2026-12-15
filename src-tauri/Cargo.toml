@@ -1,0 +1,33 @@
+[package]
+name = "venv-manager"
+version = "2.0.0"
+description = "Find, create and manage Python environments"
+authors = ["venv-manager contributors"]
+license = "MIT"
+repository = "https://github.com/realcgslav/venv-manager-gui"
+edition = "2024"
+rust-version = "1.92"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+name = "venv_manager_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }
+
+[dependencies]
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+tauri = { version = "2.13.1", features = [] }
+tokio = { version = "1.54.2", features = ["process", "io-util", "sync", "rt", "macros"] }
+which = "8.0.7"
+dirs = "7.0.0"
+tauri-plugin-dialog = "2.8.4"
+tauri-plugin-opener = "2.7.3"
+tauri-plugin-clipboard-manager = "2.5.0"
+tauri-plugin-window-state = "2.5.0"
+
+[dev-dependencies]
+tempfile = "3.27.0"
