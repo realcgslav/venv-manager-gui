@@ -98,3 +98,7 @@ cd src-tauri && cargo clippy --all-targets
 data from `src/lib/mock.ts`. That's handy for working on the UI without the Rust
 backend; the screenshots above were taken this way.
 
+
+## License
+
+[MIT](LICENSE)
